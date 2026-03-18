@@ -20,6 +20,37 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Dual-domain PWA test (consumer + admin)
+
+This repo is set up to behave like **two separate installable PWAs** from **one Next.js project**:
+
+- `xyz.com` → consumer app (routes at `/`)
+- `admin.xyz.com` → admin app (requests are rewritten to `/admin/*`)
+
+Each origin serves its own `manifest.webmanifest` and `sw.js` (host-aware), so browsers will install them as **two separate apps**.
+
+### Vercel setup
+
+1. Deploy this repo as a single Vercel project.
+2. In Vercel → Project → Settings → Domains:
+   - Add `xyz.com`
+   - Add `admin.xyz.com`
+3. Ensure your DNS points both to Vercel (exact records depend on your registrar):
+   - `xyz.com` (apex) → Vercel recommended records
+   - `admin` subdomain → CNAME to Vercel
+
+### Verify it works (Chrome)
+
+1. Visit consumer: `https://xyz.com`
+2. Open DevTools → Application:
+   - **Manifest**: should show name “Consumer App”
+   - **Service Workers**: should show a registered worker at `/sw.js`
+3. Install the app (browser install prompt or “Install” in the address bar)
+4. Visit admin: `https://admin.xyz.com`
+   - Page should render from `/admin` route tree (via middleware rewrite)
+   - Manifest should show name “Admin App”
+5. Install again. You should now have **two separate installs** (one per origin).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
